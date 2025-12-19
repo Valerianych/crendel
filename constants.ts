@@ -5,49 +5,49 @@ export const PRODUCTS: Product[] = [
   {
     id: '1',
     name: 'Классический Крендель',
-    description: 'Традиционный немецкий крендель с крупной морской солью.',
+    description: 'Традиционный немецкий крендель с крупной морской солью и золотистой корочкой.',
     price: 85,
     category: 'savory',
-    image: 'https://picsum.photos/seed/pretzel1/400/300'
+    image: 'https://images.unsplash.com/photo-1568254183919-78a4f43a2877?auto=format&fit=crop&q=80&w=800'
   },
   {
     id: '2',
     name: 'Крендель с Корицей',
-    description: 'Сладкий и ароматный, посыпанный сахарной пудрой и корицей.',
+    description: 'Сладкий и ароматный, обильно посыпанный сахаром и настоящей цейлонской корицей.',
     price: 95,
     category: 'sweet',
-    image: 'https://picsum.photos/seed/pretzel2/400/300'
+    image: 'https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&q=80&w=800'
   },
   {
     id: '3',
     name: 'Миндальный Круассан',
-    description: 'Хрустящий круассан с нежным миндальным кремом внутри.',
+    description: 'Хрустящий многослойный круассан с нежным миндальным кремом и лепестками миндаля.',
     price: 120,
     category: 'sweet',
-    image: 'https://picsum.photos/seed/croissant/400/300'
+    image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&q=80&w=800'
   },
   {
     id: '4',
     name: 'Бородинский Хлеб',
-    description: 'Настоящий ржаной хлеб на закваске с кориандром.',
+    description: 'Ароматный ржаной хлеб на живой закваске с добавлением солода и цельных зерен кориандра.',
     price: 65,
     category: 'bread',
-    image: 'https://picsum.photos/seed/bread1/400/300'
+    image: 'https://images.unsplash.com/photo-1598373182133-52452f7691ef?auto=format&fit=crop&q=80&w=800'
   },
   {
     id: '5',
     name: 'Сырный Багет',
-    description: 'Французский багет с запеченной сырной корочкой.',
+    description: 'Классический французский багет с толстым слоем запеченного сыра гауда.',
     price: 110,
     category: 'savory',
-    image: 'https://picsum.photos/seed/baguette/400/300'
+    image: 'https://images.unsplash.com/photo-1586444248902-2f64eddf13cf?auto=format&fit=crop&q=80&w=800'
   },
   {
     id: '6',
     name: 'Капучино',
-    description: 'Классический кофейный напиток с пышной молочной пенкой.',
+    description: 'Свежеобжаренная арабика с бархатистой молочной пенкой и идеальным балансом вкуса.',
     price: 150,
     category: 'drink',
-    image: 'https://picsum.photos/seed/coffee/400/300'
+    image: 'https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&q=80&w=800'
   }
 ];

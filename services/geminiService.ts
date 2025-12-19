@@ -1,10 +1,10 @@
 
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 import { PRODUCTS } from "../constants";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
-
+// Инициализируем AI строго используя именованный параметр apiKey
 export const getBakeryRecommendation = async (userInput: string) => {
+  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
   const productsSummary = PRODUCTS.map(p => `${p.name} (${p.category}): ${p.description}`).join('\n');
   
   const prompt = `
@@ -19,7 +19,7 @@ export const getBakeryRecommendation = async (userInput: string) => {
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash-lite-latest',
+      model: 'gemini-flash-lite-latest',
       contents: prompt,
       config: {
         temperature: 0.7,
