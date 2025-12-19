@@ -24,3 +24,11 @@ export interface OrderDetails {
   address?: string;
   payment: 'cash' | 'card';
 }
+
+export interface Order extends OrderDetails {
+  id: string;
+  items: CartItem[];
+  total: number;
+  createdAt: string;
+  status: 'new' | 'preparing' | 'ready' | 'completed';
+}

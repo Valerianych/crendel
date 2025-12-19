@@ -1,20 +1,31 @@
 
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { PRODUCTS } from './constants';
-import { Product, CartItem } from './types';
+import { Product, CartItem, Order } from './types';
 import Navbar from './components/Navbar';
 import ProductCard from './components/ProductCard';
 import Cart from './components/Cart';
 import AIAssistant from './components/AIAssistant';
 import CheckoutModal from './components/CheckoutModal';
 import ProductDetail from './components/ProductDetail';
+import AdminPanel from './components/AdminPanel';
 
 const App: React.FC = () => {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [orders, setOrders] = useState<Order[]>(() => {
+    const saved = localStorage.getItem('bakery_orders');
+    return saved ? JSON.parse(saved) : [];
+  });
+  
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [activeCategory, setActiveCategory] = useState<string>('all');
+
+  useEffect(() => {
+    localStorage.setItem('bakery_orders', JSON.stringify(orders));
+  }, [orders]);
 
   const handleAddToCart = useCallback((product: Product, quantity: number = 1) => {
     setCartItems(prev => {
@@ -42,14 +53,30 @@ const App: React.FC = () => {
     }));
   }, []);
 
-  const handleCheckout = useCallback(() => {
-    setIsCartOpen(false);
-    setIsCheckoutOpen(true);
-  }, []);
-
-  const handleOrderSuccess = useCallback(() => {
+  const handleCreateOrder = useCallback((orderDetails: any) => {
+    const newOrder: Order = {
+      ...orderDetails,
+      id: Math.random().toString(36).substr(2, 9).toUpperCase(),
+      items: [...cartItems],
+      total: cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
+      createdAt: new Date().toISOString(),
+      status: 'new'
+    };
+    setOrders(prev => [...prev, newOrder]);
     setCartItems([]);
     setIsCheckoutOpen(false);
+  }, [cartItems]);
+
+  const handleUpdateOrderStatus = useCallback((id: string, status: Order['status']) => {
+    setOrders(prev => prev.map(order => 
+      order.id === id ? { ...order, status } : order
+    ));
+  }, []);
+
+  const handleDeleteOrder = useCallback((id: string) => {
+    if (window.confirm('Удалить этот заказ?')) {
+      setOrders(prev => prev.filter(order => order.id !== id));
+    }
   }, []);
 
   const filteredProducts = useMemo(() => {
@@ -76,9 +103,10 @@ const App: React.FC = () => {
         <section className="relative h-[70vh] flex items-center justify-center text-center px-4 overflow-hidden">
           <div className="absolute inset-0 z-0">
             <img 
-              src="https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=1600&auto=format&fit=crop" 
+              src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1600" 
               alt="Bakery Interior" 
               className="w-full h-full object-cover brightness-[0.4]"
+              crossOrigin="anonymous"
               // @ts-ignore
               fetchpriority="high"
             />
@@ -166,56 +194,6 @@ const App: React.FC = () => {
                 />
               ))}
             </div>
-
-            {filteredProducts.length === 0 && (
-              <div className="text-center py-20">
-                <p className="text-gray-500 text-xl italic">В этой категории пока ничего нет...</p>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* About Section */}
-        <section id="about" className="py-24 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row items-center gap-20">
-              <div className="flex-1 relative">
-                <div className="absolute -top-6 -left-6 w-32 h-32 bg-orange-100 rounded-full -z-10 animate-pulse" />
-                <div className="absolute -bottom-6 -right-6 w-48 h-48 bg-orange-50 rounded-full -z-10 animate-bounce" />
-                <img 
-                  src="https://images.unsplash.com/photo-1517433367423-c7e5b0f35086?q=80&w=1000&auto=format&fit=crop" 
-                  alt="About Us" 
-                  className="rounded-[3rem] shadow-2xl w-full h-[500px] object-cover"
-                />
-              </div>
-              <div className="flex-1 space-y-8">
-                <h2 className="text-5xl font-bold text-orange-900 font-serif leading-tight">История одного <br />маленького <span className="text-orange-600">чуда</span></h2>
-                <p className="text-gray-600 leading-relaxed text-lg">
-                  Все началось с маленькой семейной пекарни и одного старинного рецепта кренделя, передаваемого из поколения в поколение. Сегодня "Кренделек" — это место, где время замедляется.
-                </p>
-                <div className="space-y-4">
-                  <div className="flex items-start space-x-4">
-                    <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-orange-600 flex-shrink-0 mt-1">✓</div>
-                    <div>
-                      <h4 className="font-bold text-gray-800 text-lg">Только натуральное</h4>
-                      <p className="text-gray-500">Никаких улучшителей, красителей и консервантов.</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start space-x-4">
-                    <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-orange-600 flex-shrink-0 mt-1">✓</div>
-                    <div>
-                      <h4 className="font-bold text-gray-800 text-lg">Ежедневный контроль</h4>
-                      <p className="text-gray-500">Шеф-пекарь лично проверяет каждую партию на рассвете.</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="pt-6">
-                  <blockquote className="border-l-4 border-orange-500 pl-8 py-4 italic text-orange-900 text-2xl font-serif bg-orange-50/50 rounded-r-3xl">
-                    "Хлеб — это душа дома, а Кренделек — это сердце нашего города."
-                  </blockquote>
-                </div>
-              </div>
-            </div>
           </div>
         </section>
       </main>
@@ -228,19 +206,14 @@ const App: React.FC = () => {
               <span className="text-3xl font-bold font-serif">Кренделек</span>
             </div>
             <p className="text-orange-100/60 leading-relaxed">
-              Ваша любимая пекарня на углу. Свежесть, качество и любовь в каждом кусочке. Мы работаем, чтобы ваше утро было добрым.
+              Ваша любимая пекарня на углу. Свежесть, качество и любовь в каждом кусочке.
             </p>
-            <div className="flex space-x-4">
-              <div className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-orange-600 transition cursor-pointer">
-                <span className="text-xl">📷</span>
-              </div>
-              <div className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-orange-600 transition cursor-pointer">
-                <span className="text-xl">✈️</span>
-              </div>
-              <div className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-orange-600 transition cursor-pointer">
-                <span className="text-xl">📱</span>
-              </div>
-            </div>
+            <button 
+              onClick={() => setIsAdminOpen(true)}
+              className="text-xs text-orange-100/20 hover:text-orange-400 transition uppercase tracking-widest"
+            >
+              Панель администратора
+            </button>
           </div>
           <div>
             <h4 className="font-bold text-xl mb-8 font-serif">Навигация</h4>
@@ -248,7 +221,6 @@ const App: React.FC = () => {
               <li><a href="#" className="hover:text-orange-400 transition">Главная</a></li>
               <li><a href="#menu" className="hover:text-orange-400 transition">Меню</a></li>
               <li><a href="#about" className="hover:text-orange-400 transition">О нас</a></li>
-              <li><a href="#contact" className="hover:text-orange-400 transition">Контакты</a></li>
             </ul>
           </div>
           <div>
@@ -262,29 +234,21 @@ const App: React.FC = () => {
                 <span>Сб - Вс:</span>
                 <span className="font-bold">08:00 - 21:00</span>
               </li>
-              <li className="text-orange-400 font-bold italic">Свежий хлеб каждые 3 часа!</li>
             </ul>
           </div>
           <div>
-            <h4 className="font-bold text-xl mb-8 font-serif">Где нас найти</h4>
+            <h4 className="font-bold text-xl mb-8 font-serif">Контакты</h4>
             <ul className="space-y-4 text-orange-100/80">
               <li className="flex items-center space-x-3">
-                <span className="text-xl">📍</span>
+                <span>📍</span>
                 <span>ул. Пшеничная, 12, Москва</span>
               </li>
               <li className="flex items-center space-x-3">
-                <span className="text-xl">📞</span>
+                <span>📞</span>
                 <span>+7 (999) 000-00-00</span>
-              </li>
-              <li className="flex items-center space-x-3">
-                <span className="text-xl">✉️</span>
-                <span>hello@krendel.ru</span>
               </li>
             </ul>
           </div>
-        </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-20 pt-8 border-t border-white/10 text-center text-orange-100/30 text-sm">
-          © 2024 Пекарня Кренделек. Мы печем — вы наслаждаетесь.
         </div>
       </footer>
 
@@ -294,14 +258,14 @@ const App: React.FC = () => {
         onClose={() => setIsCartOpen(false)}
         onRemove={handleRemoveFromCart}
         onUpdateQuantity={handleUpdateQuantity}
-        onCheckout={handleCheckout}
+        onCheckout={() => setIsCheckoutOpen(true)}
       />
 
       <CheckoutModal 
         isOpen={isCheckoutOpen}
         onClose={() => setIsCheckoutOpen(false)}
         cartItems={cartItems}
-        onOrderSuccess={handleOrderSuccess}
+        onOrderSuccess={handleCreateOrder}
       />
 
       <ProductDetail 
@@ -311,6 +275,15 @@ const App: React.FC = () => {
       />
 
       <AIAssistant />
+
+      {isAdminOpen && (
+        <AdminPanel 
+          orders={orders}
+          onUpdateStatus={handleUpdateOrderStatus}
+          onDeleteOrder={handleDeleteOrder}
+          onClose={() => setIsAdminOpen(false)}
+        />
+      )}
     </div>
   );
 };

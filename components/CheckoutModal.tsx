@@ -6,7 +6,7 @@ interface CheckoutModalProps {
   isOpen: boolean;
   onClose: () => void;
   cartItems: CartItem[];
-  onOrderSuccess: () => void;
+  onOrderSuccess: (details: OrderDetails) => void;
 }
 
 const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, cartItems, onOrderSuccess }) => {
@@ -27,14 +27,14 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, cartItem
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    // Имитация отправки на сервер
+    await new Promise(resolve => setTimeout(resolve, 1500));
     setLoading(false);
-    setStep(3); // Success step
+    onOrderSuccess(formData);
+    setStep(3); // Успех
   };
 
   const handleFinish = () => {
-    onOrderSuccess();
     setStep(1);
     onClose();
   };
@@ -77,7 +77,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, cartItem
                   value={formData.phone}
                   onChange={e => setFormData({ ...formData, phone: e.target.value })}
                   className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-orange-500 outline-none transition"
-                  placeholder="+7 (___) ___-__-__"
+                  placeholder="+7 (999) 000-00-00"
                 />
               </div>
               <div className="flex space-x-4 pt-4">
@@ -167,17 +167,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, cartItem
                     disabled={loading}
                     className="flex-1 bg-orange-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-orange-700 transition shadow-lg shadow-orange-200 disabled:opacity-70 flex items-center justify-center space-x-2"
                   >
-                    {loading ? (
-                      <>
-                        <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                        <span>Загружаем...</span>
-                      </>
-                    ) : (
-                      <span>Оплатить {total} ₽</span>
-                    )}
+                    {loading ? <span>Загружаем...</span> : <span>Оплатить {total} ₽</span>}
                   </button>
                 </div>
               </div>
@@ -186,24 +176,9 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, cartItem
 
           {step === 3 && (
             <div className="text-center py-8 space-y-6 animate-in zoom-in-95">
-              <div className="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto text-5xl">
-                ✓
-              </div>
-              <div>
-                <h2 className="text-3xl font-bold text-gray-800 mb-2 font-serif">Заказ принят!</h2>
-                <p className="text-gray-500">
-                  Номер вашего заказа <span className="font-bold text-orange-600">#{Math.floor(Math.random() * 9000) + 1000}</span>.
-                  Мы уже начали разогревать печь!
-                </p>
-              </div>
-              <div className="bg-orange-50 p-4 rounded-2xl text-sm text-orange-800 text-left">
-                <p className="font-bold mb-1">Что дальше?</p>
-                <ul className="list-disc list-inside space-y-1 text-orange-700">
-                  <li>Мы перезвоним для подтверждения</li>
-                  <li>{formData.type === 'delivery' ? 'Курьер будет у вас через 45-60 минут' : 'Заказ будет готов к выдаче через 20 минут'}</li>
-                  <li>Приятного аппетита!</li>
-                </ul>
-              </div>
+              <div className="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto text-5xl">✓</div>
+              <h2 className="text-3xl font-bold text-gray-800 mb-2 font-serif">Заказ принят!</h2>
+              <p className="text-gray-500">Мы уже начали разогревать печь! Номер заказа сохранился в нашей системе.</p>
               <button
                 onClick={handleFinish}
                 className="w-full bg-orange-600 text-white px-8 py-4 rounded-xl font-bold hover:bg-orange-700 transition shadow-lg"
