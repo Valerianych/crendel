@@ -76,9 +76,11 @@ const App: React.FC = () => {
         <section className="relative h-[70vh] flex items-center justify-center text-center px-4 overflow-hidden">
           <div className="absolute inset-0 z-0">
             <img 
-              src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=1600" 
+              src="https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=1600&auto=format&fit=crop" 
               alt="Bakery Interior" 
               className="w-full h-full object-cover brightness-[0.4]"
+              // @ts-ignore
+              fetchpriority="high"
             />
           </div>
           <div className="relative z-10 max-w-4xl animate-in fade-in slide-in-from-bottom-8 duration-1000">
@@ -181,7 +183,7 @@ const App: React.FC = () => {
                 <div className="absolute -top-6 -left-6 w-32 h-32 bg-orange-100 rounded-full -z-10 animate-pulse" />
                 <div className="absolute -bottom-6 -right-6 w-48 h-48 bg-orange-50 rounded-full -z-10 animate-bounce" />
                 <img 
-                  src="https://images.unsplash.com/photo-1517433367423-c7e5b0f35086?auto=format&fit=crop&q=80&w=1000" 
+                  src="https://images.unsplash.com/photo-1517433367423-c7e5b0f35086?q=80&w=1000&auto=format&fit=crop" 
                   alt="About Us" 
                   className="rounded-[3rem] shadow-2xl w-full h-[500px] object-cover"
                 />

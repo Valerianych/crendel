@@ -18,6 +18,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, onViewD
         <img 
           src={product.image} 
           alt={product.name}
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover group-hover:scale-110 transition duration-700"
         />
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
